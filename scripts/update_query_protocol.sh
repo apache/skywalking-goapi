@@ -30,7 +30,7 @@ else
   rm -rf "${TEMPDIR:?}"/*
 fi
 
-curl -sLo "$TEMPDIR"/query-protocol.tgz https://github.com/apache/skywalking-query-protocol/archive/"${QUERY_PROTOCOL_SHA}".tar.gz
+curl -sLo "$TEMPDIR"/query-protocol.tgz https://github.com/xiaozaiyuji/skywalking-query-protocol/archive/"${QUERY_PROTOCOL_SHA}".tar.gz
 
 if [[ ! -d "$TEMPDIR"/query-protocol ]]; then
   mkdir "$TEMPDIR"/query-protocol

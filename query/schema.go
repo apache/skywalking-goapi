@@ -255,12 +255,6 @@ type ContinuousProfilingURICause struct {
 	Current   int64   `json:"current"`
 }
 
-type ConversationCondition struct {
-	Service      *ServiceCondition  `json:"service"`
-	Conversation string             `json:"conversation"`
-	Instance     *InstanceCondition `json:"instance,omitempty"`
-}
-
 type ConversationList struct {
 	ErrorReason    *string            `json:"errorReason,omitempty"`
 	Conversations  []*ConversationRow `json:"conversations"`
@@ -268,27 +262,11 @@ type ConversationList struct {
 }
 
 type ConversationListCondition struct {
-	Service  *ServiceCondition  `json:"service"`
-	Instance *InstanceCondition `json:"instance,omitempty"`
-	Limit    *int               `json:"limit,omitempty"`
-}
-
-type ConversationRawFile struct {
-	ID        string                 `json:"id"`
-	Format    ConversationFileFormat `json:"format"`
-	Session   *string                `json:"session,omitempty"`
-	Seq       *int                   `json:"seq,omitempty"`
-	Round     *int                   `json:"round,omitempty"`
-	Digest    string                 `json:"digest"`
-	Bytes     int                    `json:"bytes"`
-	Timestamp int64                  `json:"timestamp"`
-	Body      *string                `json:"body,omitempty"`
-}
-
-type ConversationRawFiles struct {
-	ErrorReason    *string                `json:"errorReason,omitempty"`
-	Files          []*ConversationRawFile `json:"files"`
-	DebuggingTrace *DebuggingTrace        `json:"debuggingTrace,omitempty"`
+	Service      *ServiceCondition  `json:"service"`
+	Instance     *InstanceCondition `json:"instance,omitempty"`
+	Conversation *string            `json:"conversation,omitempty"`
+	Title        *string            `json:"title,omitempty"`
+	Limit        *int               `json:"limit,omitempty"`
 }
 
 type ConversationRow struct {
@@ -302,6 +280,12 @@ type ConversationRow struct {
 	Streams             int     `json:"streams"`
 	Segments            int     `json:"segments"`
 	Unresolved          int     `json:"unresolved"`
+	Changes             *int    `json:"changes,omitempty"`
+	LinesAdded          *int    `json:"linesAdded,omitempty"`
+	LinesRemoved        *int    `json:"linesRemoved,omitempty"`
+	LlmCalls            *int    `json:"llmCalls,omitempty"`
+	Subagents           *int    `json:"subagents,omitempty"`
+	BashRuns            *int    `json:"bashRuns,omitempty"`
 	From                int64   `json:"from"`
 	To                  int64   `json:"to"`
 }
@@ -436,9 +420,10 @@ type Endpoint struct {
 }
 
 type EndpointCondition struct {
-	ServiceName  string  `json:"serviceName"`
-	EndpointName string  `json:"endpointName"`
-	Layer        *string `json:"layer,omitempty"`
+	ServiceName        string                      `json:"serviceName"`
+	EndpointName       string                      `json:"endpointName"`
+	Layer              *string                     `json:"layer,omitempty"`
+	IdentityAttributes []*ServiceIdentityAttribute `json:"identityAttributes,omitempty"`
 }
 
 type EndpointInfo struct {
@@ -465,6 +450,9 @@ type EndpointTopology struct {
 
 type Entity struct {
 	Scope                   *Scope  `json:"scope,omitempty"`
+	EntityID                *string `json:"entityId,omitempty"`
+	ServiceID               *string `json:"serviceId,omitempty"`
+	DestServiceID           *string `json:"destServiceId,omitempty"`
 	ServiceName             *string `json:"serviceName,omitempty"`
 	Normal                  *bool   `json:"normal,omitempty"`
 	ServiceInstanceName     *string `json:"serviceInstanceName,omitempty"`
@@ -612,9 +600,10 @@ type HierarchyServiceRelation struct {
 }
 
 type InstanceCondition struct {
-	ServiceName  string  `json:"serviceName"`
-	InstanceName string  `json:"instanceName"`
-	Layer        *string `json:"layer,omitempty"`
+	ServiceName        string                      `json:"serviceName"`
+	InstanceName       string                      `json:"instanceName"`
+	Layer              *string                     `json:"layer,omitempty"`
+	IdentityAttributes []*ServiceIdentityAttribute `json:"identityAttributes,omitempty"`
 }
 
 type InstanceHierarchy struct {
@@ -659,6 +648,7 @@ type Log struct {
 	EndpointName        *string     `json:"endpointName,omitempty"`
 	EndpointID          *string     `json:"endpointId,omitempty"`
 	TraceID             *string     `json:"traceId,omitempty"`
+	ResourceJSON        *string     `json:"resourceJson,omitempty"`
 	Timestamp           int64       `json:"timestamp"`
 	ContentType         ContentType `json:"contentType"`
 	Content             *string     `json:"content,omitempty"`
@@ -782,6 +772,7 @@ type Mutation struct {
 type Node struct {
 	ID     string   `json:"id"`
 	Name   string   `json:"name"`
+	Group  *string  `json:"group,omitempty"`
 	Type   *string  `json:"type,omitempty"`
 	IsReal bool     `json:"isReal"`
 	Layers []string `json:"layers"`
@@ -896,16 +887,19 @@ type PprofTaskProgress struct {
 }
 
 type Process struct {
-	ID           string       `json:"id"`
-	Name         string       `json:"name"`
-	ServiceID    string       `json:"serviceId"`
-	ServiceName  string       `json:"serviceName"`
-	InstanceID   string       `json:"instanceId"`
-	InstanceName string       `json:"instanceName"`
-	AgentID      string       `json:"agentId"`
-	DetectType   string       `json:"detectType"`
-	Attributes   []*Attribute `json:"attributes"`
-	Labels       []string     `json:"labels"`
+	ID              string       `json:"id"`
+	Name            string       `json:"name"`
+	ServiceID       string       `json:"serviceId"`
+	ServiceName     string       `json:"serviceName"`
+	ClusterName     *string      `json:"clusterName,omitempty"`
+	Namespace       *string      `json:"namespace,omitempty"`
+	RemoteNamespace *string      `json:"remoteNamespace,omitempty"`
+	InstanceID      string       `json:"instanceId"`
+	InstanceName    string       `json:"instanceName"`
+	AgentID         string       `json:"agentId"`
+	DetectType      string       `json:"detectType"`
+	Attributes      []*Attribute `json:"attributes"`
+	Labels          []string     `json:"labels"`
 }
 
 type ProcessNode struct {
@@ -1081,12 +1075,18 @@ type Service struct {
 }
 
 type ServiceCondition struct {
-	ServiceName string  `json:"serviceName"`
-	Layer       *string `json:"layer,omitempty"`
+	ServiceName        string                      `json:"serviceName"`
+	Layer              *string                     `json:"layer,omitempty"`
+	IdentityAttributes []*ServiceIdentityAttribute `json:"identityAttributes,omitempty"`
 }
 
 type ServiceHierarchy struct {
 	Relations []*HierarchyServiceRelation `json:"relations"`
+}
+
+type ServiceIdentityAttribute struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
 }
 
 type ServiceInstance struct {
@@ -1113,15 +1113,21 @@ type ServiceInstanceTopology struct {
 }
 
 type Source struct {
-	Service         *string `json:"service,omitempty"`
-	ServiceInstance *string `json:"serviceInstance,omitempty"`
-	Endpoint        *string `json:"endpoint,omitempty"`
+	Service           *string `json:"service,omitempty"`
+	ServiceInstance   *string `json:"serviceInstance,omitempty"`
+	Endpoint          *string `json:"endpoint,omitempty"`
+	ServiceID         *string `json:"serviceId,omitempty"`
+	ServiceInstanceID *string `json:"serviceInstanceId,omitempty"`
+	EndpointID        *string `json:"endpointId,omitempty"`
 }
 
 type SourceInput struct {
-	Service         *string `json:"service,omitempty"`
-	ServiceInstance *string `json:"serviceInstance,omitempty"`
-	Endpoint        *string `json:"endpoint,omitempty"`
+	Service           *string `json:"service,omitempty"`
+	ServiceInstance   *string `json:"serviceInstance,omitempty"`
+	Endpoint          *string `json:"endpoint,omitempty"`
+	ServiceID         *string `json:"serviceId,omitempty"`
+	ServiceInstanceID *string `json:"serviceInstanceId,omitempty"`
+	EndpointID        *string `json:"endpointId,omitempty"`
 }
 
 type Span struct {
@@ -1248,9 +1254,10 @@ type TraceQueryConditionByName struct {
 }
 
 type TraceScopeCondition struct {
-	TraceID   string  `json:"traceId"`
-	SegmentID *string `json:"segmentId,omitempty"`
-	SpanID    *int    `json:"spanId,omitempty"`
+	TraceID    string  `json:"traceId"`
+	SegmentID  *string `json:"segmentId,omitempty"`
+	SpanID     *int    `json:"spanId,omitempty"`
+	OtlpSpanID *string `json:"otlpSpanId,omitempty"`
 }
 
 type TraceV2 struct {
@@ -1606,61 +1613,6 @@ func (e *ContinuousProfilingTargetType) UnmarshalJSON(b []byte) error {
 }
 
 func (e ContinuousProfilingTargetType) MarshalJSON() ([]byte, error) {
-	var buf bytes.Buffer
-	e.MarshalGQL(&buf)
-	return buf.Bytes(), nil
-}
-
-type ConversationFileFormat string
-
-const (
-	ConversationFileFormatSd ConversationFileFormat = "SD"
-	ConversationFileFormatSf ConversationFileFormat = "SF"
-)
-
-var AllConversationFileFormat = []ConversationFileFormat{
-	ConversationFileFormatSd,
-	ConversationFileFormatSf,
-}
-
-func (e ConversationFileFormat) IsValid() bool {
-	switch e {
-	case ConversationFileFormatSd, ConversationFileFormatSf:
-		return true
-	}
-	return false
-}
-
-func (e ConversationFileFormat) String() string {
-	return string(e)
-}
-
-func (e *ConversationFileFormat) UnmarshalGQL(v any) error {
-	str, ok := v.(string)
-	if !ok {
-		return fmt.Errorf("enums must be strings")
-	}
-
-	*e = ConversationFileFormat(str)
-	if !e.IsValid() {
-		return fmt.Errorf("%s is not a valid ConversationFileFormat", str)
-	}
-	return nil
-}
-
-func (e ConversationFileFormat) MarshalGQL(w io.Writer) {
-	fmt.Fprint(w, strconv.Quote(e.String()))
-}
-
-func (e *ConversationFileFormat) UnmarshalJSON(b []byte) error {
-	s, err := strconv.Unquote(string(b))
-	if err != nil {
-		return err
-	}
-	return e.UnmarshalGQL(s)
-}
-
-func (e ConversationFileFormat) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
@@ -2245,16 +2197,18 @@ type GenAITraceRefType string
 const (
 	GenAITraceRefTypeSkywalkingNative GenAITraceRefType = "SKYWALKING_NATIVE"
 	GenAITraceRefTypeOtlp             GenAITraceRefType = "OTLP"
+	GenAITraceRefTypeZipkin           GenAITraceRefType = "ZIPKIN"
 )
 
 var AllGenAITraceRefType = []GenAITraceRefType{
 	GenAITraceRefTypeSkywalkingNative,
 	GenAITraceRefTypeOtlp,
+	GenAITraceRefTypeZipkin,
 }
 
 func (e GenAITraceRefType) IsValid() bool {
 	switch e {
-	case GenAITraceRefTypeSkywalkingNative, GenAITraceRefTypeOtlp:
+	case GenAITraceRefTypeSkywalkingNative, GenAITraceRefTypeOtlp, GenAITraceRefTypeZipkin:
 		return true
 	}
 	return false
@@ -3010,6 +2964,61 @@ func (e *Step) UnmarshalJSON(b []byte) error {
 }
 
 func (e Step) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type TagType string
+
+const (
+	TagTypeLog     TagType = "LOG"
+	TagTypeOtlpLog TagType = "OTLP_LOG"
+)
+
+var AllTagType = []TagType{
+	TagTypeLog,
+	TagTypeOtlpLog,
+}
+
+func (e TagType) IsValid() bool {
+	switch e {
+	case TagTypeLog, TagTypeOtlpLog:
+		return true
+	}
+	return false
+}
+
+func (e TagType) String() string {
+	return string(e)
+}
+
+func (e *TagType) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = TagType(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid TagType", str)
+	}
+	return nil
+}
+
+func (e TagType) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *TagType) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e TagType) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
