@@ -63,6 +63,7 @@ function generateCodes(){
   go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2
 
   "$BASEDIR"/scripts/protoc.sh \
+    --experimental_allow_proto3_optional \
     --proto_path="$PROTOCOLDIR"/skywalking-collect \
     --go_out="$BASEDIR" \
     --go-grpc_out="$BASEDIR" \
@@ -94,7 +95,7 @@ function generateCodes(){
 }
 
 initProtocolHome
-addProtocol skywalking-collect https://github.com/apache/skywalking-data-collect-protocol/archive/"${COLLECT_PROTOCOL_SHA}".tar.gz
+addProtocol skywalking-collect https://github.com/xiaozaiyuji/skywalking-data-collect-protocol/archive/"${COLLECT_PROTOCOL_SHA}".tar.gz
 addProtocol envoy https://github.com/envoyproxy/data-plane-api/archive/${ENVOY_SERVICE_PROTOCOL_SHA}.tar.gz
 addProtocol xds https://github.com/cncf/xds/archive/${XDS_SERVICE_PROTOCOL_SHA}.tar.gz
 addProtocol protoc-gen-validate https://github.com/envoyproxy/protoc-gen-validate/archive/${PROTOC_VALIDATE_SHA}.tar.gz
